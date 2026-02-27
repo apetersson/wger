@@ -399,7 +399,13 @@ REST_FRAMEWORK = {
         'rest_framework.filters.OrderingFilter',
     ),
     'DEFAULT_THROTTLE_CLASSES': ['rest_framework.throttling.ScopedRateThrottle'],
-    'DEFAULT_THROTTLE_RATES': {'login': '10/min', 'registration': '5/min'},
+    'DEFAULT_THROTTLE_RATES': {
+        'login': '10/min',
+        'registration': '5/min',
+        'token_obtain': '10/min',
+        'token_refresh': '30/min',
+        'token_verify': '30/min',
+    },
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
 }
 
