@@ -18,6 +18,9 @@
 # Third Party
 from rest_framework import permissions
 
+# Django
+from django.conf import settings
+
 
 class WgerPermission(permissions.BasePermission):
     """
@@ -37,6 +40,12 @@ class WgerPermission(permissions.BasePermission):
         view. If it is not present, treat is as a public endpoint
         """
         if hasattr(view, 'is_private') and view.is_private:
+            return request.user and request.user.is_authenticated
+        if (
+            hasattr(view, 'is_catalog_endpoint')
+            and view.is_catalog_endpoint
+            and settings.WGER_SETTINGS['AUTH_REQUIRED_CATALOG']
+        ):
             return request.user and request.user.is_authenticated
         return True
 
@@ -84,3 +93,14 @@ class UpdateOnlyPermission(permissions.BasePermission):
             and request.user.is_authenticated
             and request.method in ['GET', 'HEAD', 'OPTIONS', 'PATCH']
         )
+
+
+class AuthRequiredIfCatalogRestricted(permissions.BasePermission):
+    """
+    Require authentication only when catalog auth protection is enabled.
+    """
+
+    def has_permission(self, request, view):
+        if settings.WGER_SETTINGS['AUTH_REQUIRED_CATALOG']:
+            return request.user and request.user.is_authenticated
+        return True

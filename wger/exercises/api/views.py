@@ -52,7 +52,6 @@ from rest_framework.fields import (
     IntegerField,
 )
 from rest_framework.generics import CreateAPIView
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
@@ -97,6 +96,7 @@ from wger.utils.constants import (
 )
 from wger.utils.db import is_postgres_db
 from wger.utils.language import load_language
+from wger.utils.permissions import AuthRequiredIfCatalogRestricted
 
 
 logger = logging.getLogger(__name__)
@@ -262,7 +262,7 @@ class ExerciseTranslationViewSet(ModelViewSet):
     # yapf: enable
 )
 @api_view(['GET'])
-@permission_classes([IsAuthenticated])
+@permission_classes([AuthRequiredIfCatalogRestricted])
 def search(request):
     """
     Searches for exercises.
@@ -340,7 +340,7 @@ class ExerciseInfoViewset(viewsets.ReadOnlyModelViewSet):
     """
 
     serializer_class = ExerciseInfoSerializer
-    is_private = True
+    is_catalog_endpoint = True
     ordering_fields = '__all__'
     filterset_class = ExerciseFilterSet
     filterset_fields = (
@@ -398,7 +398,7 @@ class EquipmentViewSet(viewsets.ReadOnlyModelViewSet):
 
     queryset = Equipment.objects.all()
     serializer_class = EquipmentSerializer
-    is_private = True
+    is_catalog_endpoint = True
     ordering_fields = '__all__'
     filterset_fields = ('name',)
 
@@ -418,7 +418,7 @@ class DeletionLogViewSet(viewsets.ReadOnlyModelViewSet):
 
     queryset = DeletionLog.objects.all()
     serializer_class = DeletionLogSerializer
-    is_private = True
+    is_catalog_endpoint = True
     ordering_fields = '__all__'
     filterset_fields = ('model_type',)
 
@@ -430,7 +430,7 @@ class ExerciseCategoryViewSet(viewsets.ReadOnlyModelViewSet):
 
     queryset = ExerciseCategory.objects.all()
     serializer_class = ExerciseCategorySerializer
-    is_private = True
+    is_catalog_endpoint = True
     ordering_fields = '__all__'
     filterset_fields = ('name',)
 
@@ -634,7 +634,7 @@ class MuscleViewSet(viewsets.ReadOnlyModelViewSet):
 
     queryset = Muscle.objects.all()
     serializer_class = MuscleSerializer
-    is_private = True
+    is_catalog_endpoint = True
     ordering_fields = '__all__'
     filterset_fields = ('name', 'is_front', 'name_en')
 

@@ -77,10 +77,10 @@ class ExercisesTestCase(WgerTestCase):
 
     def test_search_exercise_anonymous(self):
         """
-        Test deleting an exercise by an anonymous user
+        Anonymous users are not allowed to use the search
         """
-
-        self.search_exercise()
+        response = self.client.get(reverse('exercise-search'), {'term': 'cool'})
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_search_exercise_logged_in(self):
         """
@@ -117,7 +117,8 @@ class ExerciseApiTestCase(
     pk = 1
     resource = Exercise
     private_resource = False
-    overview_cached = False
+    auth_required_resource = True
+    overview_cached = True
 
     def get_resource_name(self):
         return 'exercise'
@@ -134,7 +135,8 @@ class ExerciseTranslationApiTestCase(
     pk = 1
     resource = Translation
     private_resource = False
-    overview_cached = False
+    auth_required_resource = True
+    overview_cached = True
 
     def get_resource_name(self):
         return 'exercise-translation'
@@ -151,6 +153,7 @@ class ExerciseInfoApiTestCase(
 
     pk = 1
     private_resource = False
+    auth_required_resource = True
     overview_cached = True
 
     def get_resource_name(self):
@@ -169,6 +172,14 @@ class ExerciseTranslationCustomApiTestCase(ExerciseCrudApiTestCase):
 
     def get_resource_name(self):
         return 'exercise-translation'
+
+    def test_get_overview_anonymous_user(self):
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_get_detail_anonymous_user(self):
+        response = self.client.get(self.url_detail)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_cant_change_exercise_id(self):
         """

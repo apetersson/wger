@@ -16,6 +16,9 @@
 # Third Party
 from rest_framework.permissions import BasePermission
 
+# Django
+from django.conf import settings
+
 
 class CanContributeExercises(BasePermission):
     """
@@ -35,9 +38,11 @@ class CanContributeExercises(BasePermission):
     DELETE_METHODS = ['DELETE']
 
     def has_permission(self, request, view):
-        # Only authenticated users can read
+        # Optionally restrict read access for catalog endpoints
         if request.method in self.SAFE_METHODS:
-            return request.user and request.user.is_authenticated
+            if settings.WGER_SETTINGS['AUTH_REQUIRED_CATALOG']:
+                return request.user and request.user.is_authenticated
+            return True
 
         # Only logged-in users can perform CRUD operations
         if not request.user.is_authenticated:

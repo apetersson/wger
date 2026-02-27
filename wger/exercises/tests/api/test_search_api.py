@@ -30,15 +30,10 @@ class SearchExerciseApiTestCase(BaseTestCase, ApiBaseTestCase):
 
     def test_basic_search_logged_out(self):
         """
-        Logged-out users are also allowed to use the search
+        Logged-out users are not allowed to use the search
         """
         response = self.client.get(self.url + '?term=exercise')
-        result1 = response.data['suggestions'][0]
-
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(len(response.data['suggestions']), 4)
-        self.assertEqual(result1['value'], 'An exercise')
-        self.assertEqual(result1['data']['id'], 1)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_basic_search_logged_in(self):
         """
@@ -57,6 +52,7 @@ class SearchExerciseApiTestCase(BaseTestCase, ApiBaseTestCase):
         """
         Explicitly passing the en language code (same as no code)
         """
+        self.authenticate('test')
         response = self.client.get(self.url + '?term=exercise&language=en')
         result1 = response.data['suggestions'][0]
 
@@ -69,6 +65,7 @@ class SearchExerciseApiTestCase(BaseTestCase, ApiBaseTestCase):
         """
         The "Testübung" exercise should not be found when searching in English
         """
+        self.authenticate('test')
         response = self.client.get(self.url + '?term=Testübung&language=en')
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -78,6 +75,7 @@ class SearchExerciseApiTestCase(BaseTestCase, ApiBaseTestCase):
         """
         The "Testübung" exercise should be only found when searching in German
         """
+        self.authenticate('test')
         response = self.client.get(self.url + '?term=Testübung&language=de')
         result1 = response.data['suggestions'][0]
 
@@ -90,6 +88,7 @@ class SearchExerciseApiTestCase(BaseTestCase, ApiBaseTestCase):
         """
         Passing different language codes works correctly
         """
+        self.authenticate('test')
         response = self.client.get(self.url + '?term=demo&language=en,de')
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -99,6 +98,7 @@ class SearchExerciseApiTestCase(BaseTestCase, ApiBaseTestCase):
         """
         Passing different language codes works correctly
         """
+        self.authenticate('test')
         response = self.client.get(self.url + '?term=demo&language=*')
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)

@@ -33,7 +33,6 @@ from rest_framework.decorators import (
     api_view,
     permission_classes,
 )
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 # wger
@@ -71,6 +70,7 @@ from wger.utils.constants import (
 )
 from wger.utils.db import is_postgres_db
 from wger.utils.language import load_language
+from wger.utils.permissions import AuthRequiredIfCatalogRestricted
 from wger.utils.viewsets import WgerOwnerObjectModelViewSet
 
 
@@ -84,7 +84,7 @@ class IngredientViewSet(viewsets.ReadOnlyModelViewSet):
     """
 
     serializer_class = IngredientSerializer
-    is_private = True
+    is_catalog_endpoint = True
     ordering_fields = '__all__'
     filterset_class = IngredientFilterSet
     queryset = Ingredient.objects.all()
@@ -157,7 +157,7 @@ class IngredientInfoViewSet(IngredientViewSet):
 
 
 @api_view(['GET'])
-@permission_classes([IsAuthenticated])
+@permission_classes([AuthRequiredIfCatalogRestricted])
 def search(request):
     """
     NOTE: this endpoint is not used anymore and will be removed in the very

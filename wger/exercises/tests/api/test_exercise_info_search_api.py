@@ -44,19 +44,13 @@ class ExerciseInfoFilterApiTestCase(BaseTestCase, ApiBaseTestCase):
 
     def test_basic_search_logged_out(self):
         """
-        Logged-out users can search via name__search and language__code
+        Logged-out users cannot search via name__search and language__code
         """
         response = self.client.get(
             reverse('exerciseinfo-list'),
             {'name__search': 'exercise', 'language__code': 'en'},
         )
-        results = self._results(response)
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(len(results), 4)
-        ids = {item['id'] for item in results}
-        self.assertIn(1, ids)
-        item1 = next(item for item in results if item['id'] == 1)
-        self.assertTrue(self._has_translation_name(item1, 'An exercise'))
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_basic_search_logged_in(self):
         """
@@ -80,6 +74,7 @@ class ExerciseInfoFilterApiTestCase(BaseTestCase, ApiBaseTestCase):
         """
         A DE-only exercise name should not be found when searching in English
         """
+        self.authenticate('test')
         response = self.client.get(
             reverse('exerciseinfo-list'),
             {'name__search': 'Weitere', 'language__code': 'en'},
@@ -93,6 +88,7 @@ class ExerciseInfoFilterApiTestCase(BaseTestCase, ApiBaseTestCase):
         """
         A DE-only exercise should be found when searching in German
         """
+        self.authenticate('test')
         response = self.client.get(
             reverse('exerciseinfo-list'),
             {'name__search': 'Weitere', 'language__code': 'de'},
@@ -107,6 +103,7 @@ class ExerciseInfoFilterApiTestCase(BaseTestCase, ApiBaseTestCase):
         """
         Passing different language codes works correctly
         """
+        self.authenticate('test')
         response = self.client.get(
             reverse('exerciseinfo-list'),
             {'name__search': 'demo', 'language__code': 'en,de'},
@@ -120,6 +117,7 @@ class ExerciseInfoFilterApiTestCase(BaseTestCase, ApiBaseTestCase):
         """
         Unknown language codes are ignored
         """
+        self.authenticate('test')
         response = self.client.get(
             reverse('exerciseinfo-list'),
             {'name__search': 'demo', 'language__code': 'en,de,zz'},
@@ -133,6 +131,7 @@ class ExerciseInfoFilterApiTestCase(BaseTestCase, ApiBaseTestCase):
         """
         Disable all language filters when language__code is omitted
         """
+        self.authenticate('test')
         response = self.client.get(
             reverse('exerciseinfo-list'),
             {'name__search': 'demo'},
@@ -146,6 +145,7 @@ class ExerciseInfoFilterApiTestCase(BaseTestCase, ApiBaseTestCase):
         """
         Alias terms should also match
         """
+        self.authenticate('test')
         response = self.client.get(
             reverse('exerciseinfo-list'),
             {'name__search': 'different', 'language__code': 'en'},

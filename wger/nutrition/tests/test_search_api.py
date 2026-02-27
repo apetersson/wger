@@ -26,15 +26,10 @@ class SearchIngredientApiTestCase(BaseTestCase, ApiBaseTestCase):
 
     def test_basic_search_logged_out(self):
         """
-        Logged-out users are also allowed to use the search
+        Logged-out users are not allowed to use the search
         """
         response = self.client.get(self.url + '?name__search=test&language__code=en')
-        result1 = response.data['results'][0]
-
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.data['count'], 2)
-        self.assertEqual(result1['name'], 'Ingredient, test, 2, organic, raw')
-        self.assertEqual(result1['id'], 2)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_basic_search_logged_in(self):
         """
@@ -53,6 +48,7 @@ class SearchIngredientApiTestCase(BaseTestCase, ApiBaseTestCase):
         """
         The "Testzutat" ingredient should not be found when searching in English
         """
+        self.authenticate('test')
         response = self.client.get(self.url + '?name__search=Testzutat&language__code=en')
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -62,6 +58,7 @@ class SearchIngredientApiTestCase(BaseTestCase, ApiBaseTestCase):
         """
         The "Testzutat" ingredient should be only found when searching in German
         """
+        self.authenticate('test')
         response = self.client.get(self.url + '?name__search=Testzutat&language__code=de')
         result1 = response.data['results'][0]
 
@@ -74,6 +71,7 @@ class SearchIngredientApiTestCase(BaseTestCase, ApiBaseTestCase):
         """
         Passing different language codes works correctly
         """
+        self.authenticate('test')
         response = self.client.get(self.url + '?name__search=guest&language__code=en,de')
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -83,6 +81,7 @@ class SearchIngredientApiTestCase(BaseTestCase, ApiBaseTestCase):
         """
         Unknown language codes are ignored
         """
+        self.authenticate('test')
         response = self.client.get(self.url + '?name__search=guest&language__code=en,de,kg')
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -92,6 +91,7 @@ class SearchIngredientApiTestCase(BaseTestCase, ApiBaseTestCase):
         """
         Disable all language filters
         """
+        self.authenticate('test')
         response = self.client.get(self.url + '?name__search=guest')
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)

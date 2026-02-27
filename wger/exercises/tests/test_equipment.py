@@ -117,4 +117,5 @@ class EquipmentApiTestCase(api_base_test.ApiBaseResourceTestCase):
     pk = 1
     resource = Equipment
     private_resource = False
+    auth_required_resource = True
     overview_cached = True

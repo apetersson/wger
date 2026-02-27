@@ -111,5 +111,6 @@ class ExerciseImagesApiTestCase(
 
     pk = 1
     private_resource = False
+    auth_required_resource = True
     resource = ExerciseImage
     overview_cached = True

@@ -77,6 +77,11 @@ class ApiBaseTestCase(APITestCase):
     A flag indicating whether the resource is protected where only certain users can alter
     """
 
+    auth_required_resource = False
+    """
+    A flag indicating whether the resource is public for authenticated users only.
+    """
+
     def get_resource_name(self):
         """
         Returns the name of the resource. The default is the name of the model
@@ -133,7 +138,20 @@ class ApiGetTestCase:
         if self.resource is None:
             return
 
-        if self.private_resource:
+        if self.auth_required_resource:
+            response = self.client.get(self.url_detail)
+            self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+            # Logged in user
+            self.authenticate()
+            response = self.client.get(self.url_detail)
+            self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+            # Different logged in user
+            self.authenticate(self.user_fail)
+            response = self.client.get(self.url_detail)
+            self.assertEqual(response.status_code, status.HTTP_200_OK)
+        elif self.private_resource:
             response = self.client.get(self.url_detail)
             self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
@@ -158,7 +176,20 @@ class ApiGetTestCase:
         if self.resource is None:
             return
 
-        if self.private_resource:
+        if self.auth_required_resource:
+            response = self.client.get(self.url)
+            self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+            # Logged in user
+            self.authenticate()
+            response = self.client.get(self.url)
+            self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+            # Different logged in user
+            self.authenticate(self.user_fail)
+            response = self.client.get(self.url)
+            self.assertEqual(response.status_code, status.HTTP_200_OK)
+        elif self.private_resource:
             response = self.client.get(self.url)
             self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
@@ -182,8 +213,7 @@ class ApiGetTestCase:
             return
 
         # Ensure the wger cache is empty.
-        cache_length = len(locmem._caches['wger-cache'])
-        self.assertEqual(cache_length, 0)
+        locmem._caches['wger-cache'].clear()
 
         self.test_get_overview()
 

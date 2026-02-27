@@ -300,9 +300,11 @@ class IngredientSearchTestCase(WgerTestCase):
         """
         Test searching for an ingredient by an anonymous user
         """
-
-        self.search_ingredient_en()
-        self.search_ingredient_de()
+        response = self.client.get(
+            reverse('api-ingredientinfo-list'),
+            {'name__search': 'test', 'language__code': 'en'},
+        )
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_search_ingredient_logged_in(self):
         """
@@ -376,8 +378,11 @@ class IngredientValuesTestCase(WgerTestCase):
         """
         Calculate the nutritional values as an anonymous user
         """
-
-        self.calculate_value()
+        response = self.client.get(
+            reverse('api-ingredient-get-values', kwargs={'pk': 1}),
+            {'amount': 1, 'ingredient': 1, 'unit': ''},
+        )
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_calculate_value_logged_in(self):
         """
@@ -469,6 +474,7 @@ class IngredientApiTestCase(api_base_test.ApiBaseResourceTestCase):
     pk = 4
     resource = Ingredient
     private_resource = False
+    auth_required_resource = True
     overview_cached = True
     data = {'language': 1, 'license': 2}
 
@@ -578,6 +584,7 @@ class IngredientApiCodeSearch(BaseTestCase, ApiBaseTestCase):
         """
         Test that when a code already exists, no off sync happens
         """
+        self.authenticate('test')
         response = self.client.get(self.url + '?code=1234567890987654321')
         mock_fetch_from_off.assert_not_called()
 
@@ -589,6 +596,7 @@ class IngredientApiCodeSearch(BaseTestCase, ApiBaseTestCase):
         """
         Test that when a code isn't present, it will be fetched
         """
+        self.authenticate('test')
         response = self.client.get(self.url + '?code=122333444455555666666')
         mock_fetch_from_off.assert_called_with('122333444455555666666')
 
