@@ -35,6 +35,7 @@ def processor(request):
         'mastodon': settings.WGER_SETTINGS.get('MASTODON', ''),
         'twitter': settings.WGER_SETTINGS.get('TWITTER', ''),
         'allow_registration': settings.WGER_SETTINGS.get('ALLOW_REGISTRATION', False),
+        'auth_required_catalog': settings.WGER_SETTINGS.get('AUTH_REQUIRED_CATALOG', False),
 
         # Languages
         'i18n_language': get_language_data(

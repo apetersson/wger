@@ -101,7 +101,13 @@
                             <li>
                                 <a class="dropdown-item"
                                    href="{% url 'exercise:exercise:overview' %}">
+                                    {% if auth_required_catalog and not user.is_authenticated %}
+                                        <span class="{% fa_class 'lock' %}"></span>
+                                    {% endif %}
                                     {% translate "Exercises" %}
+                                    {% if auth_required_catalog and not user.is_authenticated %}
+                                        <small class="text-muted">({% translate "login required" %})</small>
+                                    {% endif %}
                                 </a>
                             </li>
 
@@ -176,7 +182,13 @@
                             <li>
                                 <a class="dropdown-item"
                                    href="{% url 'nutrition:ingredient:list' %}">
+                                    {% if auth_required_catalog and not user.is_authenticated %}
+                                        <span class="{% fa_class 'lock' %}"></span>
+                                    {% endif %}
                                     {% translate "Ingredient overview" %}
+                                    {% if auth_required_catalog and not user.is_authenticated %}
+                                        <small class="text-muted">({% translate "login required" %})</small>
+                                    {% endif %}
                                 </a>
                             </li>
                             {% if perms.nutrition %}
@@ -422,4 +434,3 @@
         </div>
     </div>
 </nav>
-
