@@ -34,11 +34,6 @@ from drf_spectacular.views import (
     SpectacularSwaggerView,
 )
 from rest_framework import routers
-from rest_framework_simplejwt.views import (
-    TokenObtainPairView,
-    TokenRefreshView,
-    TokenVerifyView,
-)
 
 # wger
 from wger.core.api import views as core_api_views
@@ -319,9 +314,21 @@ urlpatterns += [
         core_api_views.UserAPIRegistrationViewSet.as_view({'post': 'post'}),
         name='api_register',
     ),
-    path('api/v2/token', TokenObtainPairView.as_view(), name='token_obtain_pair'),
-    path('api/v2/token/refresh', TokenRefreshView.as_view(), name='token_refresh'),
-    path('api/v2/token/verify', TokenVerifyView.as_view(), name='token_verify'),
+    path(
+        'api/v2/token',
+        core_api_views.ThrottledTokenObtainPairView.as_view(),
+        name='token_obtain_pair',
+    ),
+    path(
+        'api/v2/token/refresh',
+        core_api_views.ThrottledTokenRefreshView.as_view(),
+        name='token_refresh',
+    ),
+    path(
+        'api/v2/token/verify',
+        core_api_views.ThrottledTokenVerifyView.as_view(),
+        name='token_verify',
+    ),
     # Others
     path(
         'api/v2/version/',

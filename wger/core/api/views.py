@@ -50,6 +50,11 @@ from rest_framework.permissions import (
     IsAuthenticated,
 )
 from rest_framework.response import Response
+from rest_framework_simplejwt.views import (
+    TokenObtainPairView,
+    TokenRefreshView,
+    TokenVerifyView,
+)
 
 # wger
 from wger.core.api.serializers import (
@@ -80,6 +85,30 @@ from wger.version import (
 
 
 logger = logging.getLogger(__name__)
+
+
+class ThrottledTokenObtainPairView(TokenObtainPairView):
+    """
+    JWT token obtain endpoint with explicit throttle scope.
+    """
+
+    throttle_scope = 'token_obtain'
+
+
+class ThrottledTokenRefreshView(TokenRefreshView):
+    """
+    JWT token refresh endpoint with explicit throttle scope.
+    """
+
+    throttle_scope = 'token_refresh'
+
+
+class ThrottledTokenVerifyView(TokenVerifyView):
+    """
+    JWT token verify endpoint with explicit throttle scope.
+    """
+
+    throttle_scope = 'token_verify'
 
 
 class UserProfileViewSet(viewsets.ModelViewSet):
