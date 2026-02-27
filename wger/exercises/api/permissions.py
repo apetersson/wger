@@ -35,9 +35,9 @@ class CanContributeExercises(BasePermission):
     DELETE_METHODS = ['DELETE']
 
     def has_permission(self, request, view):
-        # Everybody can read
+        # Only authenticated users can read
         if request.method in self.SAFE_METHODS:
-            return True
+            return request.user and request.user.is_authenticated
 
         # Only logged-in users can perform CRUD operations
         if not request.user.is_authenticated:

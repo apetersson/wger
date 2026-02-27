@@ -31,7 +31,9 @@ from rest_framework import viewsets
 from rest_framework.decorators import (
     action,
     api_view,
+    permission_classes,
 )
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 # wger
@@ -82,6 +84,7 @@ class IngredientViewSet(viewsets.ReadOnlyModelViewSet):
     """
 
     serializer_class = IngredientSerializer
+    is_private = True
     ordering_fields = '__all__'
     filterset_class = IngredientFilterSet
     queryset = Ingredient.objects.all()
@@ -154,6 +157,7 @@ class IngredientInfoViewSet(IngredientViewSet):
 
 
 @api_view(['GET'])
+@permission_classes([IsAuthenticated])
 def search(request):
     """
     NOTE: this endpoint is not used anymore and will be removed in the very

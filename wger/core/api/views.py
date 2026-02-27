@@ -402,6 +402,7 @@ class LanguageViewSet(viewsets.ReadOnlyModelViewSet):
 
     queryset = Language.objects.all()
     serializer_class = LanguageSerializer
+    is_private = True
     ordering_fields = '__all__'
     filterset_fields = ('full_name', 'short_name')
 
@@ -417,6 +418,7 @@ class LicenseViewSet(viewsets.ReadOnlyModelViewSet):
 
     queryset = License.objects.all()
     serializer_class = LicenseSerializer
+    is_private = True
     ordering_fields = '__all__'
     filterset_fields = (
         'full_name',
